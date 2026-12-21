@@ -623,7 +623,7 @@ h1 {
 
 .contact-links {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1fr repeat(4, 4.5rem);
   margin-top: clamp(4rem, 10vw, 9rem);
   border-top: 1px solid var(--color-contact-border);
 }
@@ -650,13 +650,28 @@ h1 {
 
 .contact-links a:first-child::after { content: "→"; }
 
-/* Prima riga: email e calendario; seconda: i social */
-.contact-links a:nth-child(-n+2) { grid-column: span 2; }
-
-.contact-links a:nth-child(3) {
-  padding-left: 0;
-  border-left: 0;
+/* Email e calendario in testo, poi i social come icone quadrate */
+.contact-links a.icon-link {
+  display: grid;
+  place-items: center;
+  padding-right: 1rem;
 }
+
+.contact-links a.icon-link::after { content: none; }
+
+.icon-link svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.social-icons {
+  display: flex;
+  gap: 1rem;
+  margin-top: .2rem;
+}
+
+.social-icons a:hover { color: var(--color-accent-hover); }
 
 .footer-mark { display: flex; align-items: center; gap: .75rem; }
 
@@ -834,11 +849,12 @@ h1 {
   }
 
   .work-counter span { color: var(--color-accent-text); }
-  .contact-links { grid-template-columns: 1fr; }
+  .contact-links { grid-template-columns: repeat(4, 1fr); }
 
-  .contact-links a:nth-child(-n+2) { grid-column: auto; }
+  .contact-links a:not(.icon-link) { grid-column: 1 / -1; }
 
-  .contact-links a + a {
+  .contact-links a + a:not(.icon-link),
+  .contact-links a:nth-child(3) {
     padding-left: 0;
     border-left: 0;
   }

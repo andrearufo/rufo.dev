@@ -945,6 +945,7 @@ a:focus-visible,
   .mascot-body { width: 44px; }
   .mascot-bubble { display: none; }
   .mascot-close { left: 36px; bottom: 28px; opacity: 1; }
+  .footer { padding-bottom: 4.5rem; } /* la mascotte non copre il footer */
 }
 
 @media (prefers-reduced-motion: reduce) {

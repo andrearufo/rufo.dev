@@ -27,7 +27,7 @@
   <meta name="twitter:description" content="Guida tecnica e sviluppo di progetti software con Laravel e Vue.">
   <meta name="twitter:image" content="https://rufo.dev/og-image.png?v=2">
   <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612220011">
+  <link rel="stylesheet" href="css/style.css?v=202612220021">
   <title>Andrea Rufo — Progetti software con Laravel e Vue, dall'idea alla produzione</title>
   <script type="application/ld+json">
     {
@@ -368,7 +368,6 @@
         <footer class="footer">
           <span class="footer-mark"><svg viewBox="0 0 270 168" aria-hidden="true"><use href="#ar"/></svg>Andrea Rufo</span>
           <span>Responsabile tecnico · Laravel e Vue</span>
-          <p class="now-playing" id="now-playing" hidden><img alt="" width="40" height="40" hidden><span class="now-playing-label"></span> <a target="_blank" rel="noreferrer"><span class="now-playing-title"></span><span class="now-playing-artist"></span></a><button class="now-playing-close" type="button" aria-label="Sposta lo specchietto in fondo alla pagina">×</button></p>
         </footer>
       </div>
     </section>
@@ -384,54 +383,6 @@
         const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
         out.textContent = atEnd ? cards.length : dist.indexOf(Math.min(...dist)) + 1;
       }, { passive: true });
-    })();
-
-    // Brano in ascolto da Spotify, letto da ListenBrainz (Spotify collegato all'account). Senza utente lo specchietto resta nascosto.
-    (() => {
-      const USER = 'andrearufo'; // utente ListenBrainz: API pubbliche, nessuna chiave
-      const box = document.getElementById('now-playing');
-      if (!USER) return;
-      // Su desktop, mentre ascolto, lo specchietto diventa un toast fisso, ma solo tra l'apertura e i contatti:
-      // non copre i pulsanti in alto né i link in fondo. La × lo rimanda nel footer.
-      let docked = false, live = false;
-      const hero = document.getElementById('top'), contact = document.getElementById('contact');
-      const place = () => {
-        const clear = hero.getBoundingClientRect().bottom < 0 && contact.getBoundingClientRect().top > innerHeight;
-        box.classList.toggle('is-toast', live && !docked && clear);
-      };
-      box.querySelector('.now-playing-close').onclick = () => { docked = true; place(); };
-      addEventListener('scroll', place, { passive: true });
-      addEventListener('resize', place);
-      const API = 'https://api.listenbrainz.org/1/user/' + USER;
-      const get = p => fetch(API + p).then(r => r.json()).then(d => d.payload.listens[0]);
-      const update = async () => {
-        let t = await get('/playing-now');
-        live = !!t;
-        if (!t) t = await get('/listens?count=1');
-        if (!t) return;
-        // nascosto se l'ultimo ascolto ha più di 12 ore
-        if (!live && Date.now() - t.listened_at * 1000 > 432e5) { box.hidden = true; return; }
-        const m = t.track_metadata, info = m.additional_info || {}, map = m.mbid_mapping || {};
-        const spotify = [info.origin_url, info.spotify_id, ...(map.url_rels || []).map(r => r.url)]
-          .find(u => /open\.spotify\.com\/track/.test(u || ''));
-        box.querySelector('.now-playing-label').textContent = live ? '♪ Proprio ora sto ascoltando' : '♪ Ultimo ascolto';
-        const a = box.querySelector('a');
-        a.querySelector('.now-playing-title').textContent = m.track_name;
-        a.querySelector('.now-playing-artist').textContent = m.artist_name;
-        a.href = spotify || 'https://listenbrainz.org/user/' + USER + '/';
-        // copertina: da Spotify (oEmbed) se c'è il link, altrimenti da Cover Art Archive
-        let src = map.caa_id ? 'https://coverartarchive.org/release/' + map.caa_release_mbid + '/front-250' : '';
-        if (spotify) src = (await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(spotify))
-          .then(r => r.json()).catch(() => ({}))).thumbnail_url || src;
-        const img = box.querySelector('img');
-        img.hidden = !src;
-        if (src) img.src = src;
-        place();
-        box.hidden = false;
-      };
-      const run = () => update().catch(() => {});
-      run();
-      setInterval(run, 60000);
     })();
   </script>
   <script src="js/fx.js?v=202612212138"></script>

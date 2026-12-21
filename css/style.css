@@ -1044,3 +1044,24 @@ a:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .mascot, .mascot * { animation: none !important; transition: none !important; }
 }
+
+/* Borgo: card larga, screenshot a destra sfumato nel fondo; su mobile sta in cima */
+.oss .technology-list li.has-shot {
+  grid-column: 1 / -1;
+  padding-right: 48%;
+  background:
+    linear-gradient(to right, var(--color-bg-secondary) 46%, color-mix(in srgb, var(--color-bg-secondary) 10%, transparent)),
+    url(../img/borgo.webp) right center / auto 100% no-repeat,
+    var(--color-bg-secondary);
+}
+
+@media (max-width: 520px) {
+  .oss .technology-list li.has-shot {
+    padding-right: clamp(1.4rem, 2.5vw, 2rem);
+    padding-top: 9rem;
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-bg-secondary) 15%, transparent), var(--color-bg-secondary) 10rem),
+      url(../img/borgo.webp) center top / 100% auto no-repeat,
+      var(--color-bg-secondary);
+  }
+}

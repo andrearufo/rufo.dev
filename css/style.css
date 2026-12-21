@@ -944,9 +944,9 @@ a:focus-visible,
 
 .hero .dots {
   position: absolute;
-  inset: 0 calc(var(--gutter) * -1);
+  inset: 0;
   z-index: -1;
-  width: calc(100% + var(--gutter) * 2);
+  width: 100%; /* il 100% include già il padding laterale della .shell */
   height: 100%;
   /* sfuma verso il basso, così il testo resta leggibile */
   mask-image: linear-gradient(to bottom, #000 30%, transparent 85%);

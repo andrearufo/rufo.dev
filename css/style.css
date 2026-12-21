@@ -938,3 +938,109 @@ a:focus-visible,
   .now-playing.is-toast,
   .availability::before { animation: none; }
 }
+
+/* Sfondo dell'apertura: griglia di punti disegnata da js/fx.js */
+.hero { position: relative; isolation: isolate; }
+
+.hero .dots {
+  position: absolute;
+  inset: 0 calc(var(--gutter) * -1);
+  z-index: -1;
+  width: calc(100% + var(--gutter) * 2);
+  height: 100%;
+  /* sfuma verso il basso, così il testo resta leggibile */
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 85%);
+}
+
+/* Mascotte (js/fx.js) */
+.mascot {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .6rem;
+  transition: transform .5s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.mascot.is-away { transform: translateY(calc(100% + 2rem)); }
+
+.mascot-body {
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: mascot-bob 3.2s ease-in-out infinite;
+}
+
+.mascot-body svg { display: block; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .18)); }
+.mascot .m-frame { fill: var(--color-text); }
+.mascot svg > circle { fill: var(--color-accent); }
+.mascot .m-eyes ellipse { fill: var(--color-bg); }
+.mascot .m-pupil { fill: var(--color-text); transition: transform .12s ease-out; }
+.mascot .m-cursor { fill: var(--color-accent); animation: mascot-caret 1s steps(1) infinite; }
+.mascot .m-eyes { transform-origin: 32px 31px; animation: mascot-blink 5s infinite; }
+
+.mascot-bubble {
+  max-width: 15rem;
+  margin: 0;
+  padding: .6rem .8rem;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem .75rem .75rem .2rem;
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  font: 600 .75rem/1.4 var(--font-mono);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  opacity: 0;
+  transform: translateY(.5rem) scale(.95);
+  transform-origin: bottom left;
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+
+.mascot.is-talking .mascot-bubble { opacity: 1; transform: none; }
+.mascot.is-talking .m-cursor { animation-duration: .25s; }
+
+.mascot-close {
+  position: absolute;
+  left: 56px;
+  bottom: 44px;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: .8rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.mascot:hover .mascot-close,
+.mascot-close:focus-visible { opacity: 1; }
+
+.mascot.is-hop .mascot-body { animation: mascot-hop .5s cubic-bezier(.3, 1.8, .5, 1); }
+
+@keyframes mascot-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes mascot-hop { 40% { transform: translateY(-18px) rotate(6deg); } }
+@keyframes mascot-caret { 50% { opacity: 0; } }
+@keyframes mascot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+/* Su schermi stretti il fumetto coprirebbe il testo: resta solo la mascotte, più piccola.
+   La × è sempre visibile, perché senza hover non comparirebbe. */
+@media (max-width: 820px) {
+  .mascot { left: .75rem; bottom: .75rem; }
+  .mascot-body { width: 44px; }
+  .mascot-bubble { display: none; }
+  .mascot-close { left: 36px; bottom: 28px; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .mascot * { animation: none !important; transition: none !important; }
+}

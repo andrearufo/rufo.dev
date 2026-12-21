@@ -387,11 +387,11 @@
       }, { passive: true });
     })();
 
-    // Brano in ascolto da Spotify, letto da Last.fm (rufoandrea). Senza chiave lo specchietto resta nascosto.
+    // Brano in ascolto da Spotify, letto da ListenBrainz (Spotify collegato all'account). Senza utente lo specchietto resta nascosto.
     (() => {
-      const KEY = 'f3fbc5b48f8b51779716310b939c5450'; // chiave API Last.fm (sola lettura, può stare nel codice)
+      const USER = ''; // utente ListenBrainz: API pubbliche, nessuna chiave
       const box = document.getElementById('now-playing');
-      if (!KEY) return;
+      if (!USER) return;
       // Su desktop, mentre ascolto, lo specchietto diventa un toast fisso, ma solo tra l'apertura e i contatti:
       // non copre i pulsanti in alto né i link in fondo. La × lo rimanda nel footer.
       let docked = false, live = false;
@@ -403,27 +403,36 @@
       box.querySelector('.now-playing-close').onclick = () => { docked = true; place(); };
       addEventListener('scroll', place, { passive: true });
       addEventListener('resize', place);
-      const url = 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=rufoandrea&limit=1&format=json&api_key=' + KEY;
-      const update = () => fetch(url).then(r => r.json()).then(d => {
-        const t = d.recenttracks && d.recenttracks.track[0];
+      const API = 'https://api.listenbrainz.org/1/user/' + USER;
+      const get = p => fetch(API + p).then(r => r.json()).then(d => d.payload.listens[0]);
+      const update = async () => {
+        let t = await get('/playing-now');
+        live = !!t;
+        if (!t) t = await get('/listens?count=1');
         if (!t) return;
-        live = (t['@attr'] || {}).nowplaying === 'true';
         // nascosto se l'ultimo ascolto ha più di 12 ore
-        if (!live && Date.now() - t.date.uts * 1000 > 432e5) { box.hidden = true; return; }
+        if (!live && Date.now() - t.listened_at * 1000 > 432e5) { box.hidden = true; return; }
+        const m = t.track_metadata, info = m.additional_info || {}, map = m.mbid_mapping || {};
+        const spotify = [info.origin_url, info.spotify_id, ...(map.url_rels || []).map(r => r.url)]
+          .find(u => /open\.spotify\.com\/track/.test(u || ''));
         box.querySelector('.now-playing-label').textContent = live ? '♪ Listening right now' : '♪ Last played';
         const a = box.querySelector('a');
-        a.querySelector('.now-playing-title').textContent = t.name;
-        a.querySelector('.now-playing-artist').textContent = t.artist['#text'];
-        a.href = t.url;
-        // 64px per gli schermi retina; Last.fm usa un'immagine segnaposto (2a96cbd8…) quando la copertina manca
-        const img = box.querySelector('img'), src = (t.image[1] || {})['#text'] || '';
-        img.hidden = !src || src.includes('2a96cbd8b46e442fc41c2b86b821562f');
-        if (!img.hidden) img.src = src;
+        a.querySelector('.now-playing-title').textContent = m.track_name;
+        a.querySelector('.now-playing-artist').textContent = m.artist_name;
+        a.href = spotify || 'https://listenbrainz.org/user/' + USER + '/';
+        // copertina: da Spotify (oEmbed) se c'è il link, altrimenti da Cover Art Archive
+        let src = map.caa_id ? 'https://coverartarchive.org/release/' + map.caa_release_mbid + '/front-250' : '';
+        if (spotify) src = (await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(spotify))
+          .then(r => r.json()).catch(() => ({}))).thumbnail_url || src;
+        const img = box.querySelector('img');
+        img.hidden = !src;
+        if (src) img.src = src;
         place();
         box.hidden = false;
-      }).catch(() => {});
-      update();
-      setInterval(update, 60000);
+      };
+      const run = () => update().catch(() => {});
+      run();
+      setInterval(run, 60000);
     })();
   </script>
   <script src="../js/fx.js?v=202612212138"></script>
